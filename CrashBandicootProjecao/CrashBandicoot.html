@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crash Bandicoot Projection</title>
+    <script src="animacao.js"></script>
+    <script src="colisor.js"></script>
+    <script src="nave.js"></script>
+    <script src="ovni.js"></script>
+    <script src="teclado.js"></script>
+    <script src="tiro.js"></script>
+    <script src="ngin.js"></script>
+    <script src="fundo.js"></script>
+    <script src="spritesheet.js"></script>
+    <script src="anjo.js"></script>
+    <script src="explosao.js"></script>
+    <script src="vidaNgin.js"></script>
+    <script src="vidaNave.js"></script>
+    <script src="nginho.js"></script>
+    <script src="explosaoNgin.js"></script>
+    <script src="caixaAku.js"></script>
+    <script src="cristal.js"></script>
+    <script src="tirolateral.js"></script>
+    <style>
+        #link-jogar {
+            display: none;
+        
+            color: yellow;
+            background: url(botao-jogar.png) no-repeat center center;
+            background-size: contain;
+
+            font-size: 20px;
+            font-family: CrashFont;
+
+            text-decoration: none;
+            text-shadow: 2px 2px 5px black;
+
+            position: absolute;
+            left: 200px;
+            top: 310px;
+
+            width: 110px;
+            height: 60px;
+            text-align: center;
+            line-height: 60px;
+        }
+        @font-face {
+            font-family: 'CrashFont';
+            src: url('crash-a-like.ttf') format('truetype');
+        }
+         body {
+        margin: 0;
+        background-color: black; /* Fundo preto */
+        display: flex;
+        justify-content: center; /* Centraliza horizontalmente */
+        align-items: center;     /* Centraliza verticalmente */
+        height: 100vh;           /* Faz o body ocupar a tela toda */
+    }
+
+    canvas {
+        border: 3px solid white; /* Borda branca */
+        background-color: black; /* Garante que o canvas também é preto */
+        display: block;
+    }
+
+    </style>
+</head>
+<body>
+    <canvas id="canvas_inimigos" width="500" height="500"></canvas>
+    <a id="link-jogar" href="javascript: iniciar()">Jogar</a>
+    <script>
+        function mostrarLinkJogar(){
+            document.getElementById('link-jogar').style.display = 
+            'block';
+        }
+        //1
+        var imgNave = new Image();
+        imgNave.src = 'nave.png';
+        imgNave.onload = carregando;
+        //2
+        var imgOvni = new Image();
+        imgOvni.src = 'ovni.png';
+        imgOvni.onload = carregando;
+        //3
+        var imgAnjo = new Image();
+        imgAnjo.src = 'anjo.png';
+        imgAnjo.onload = carregando;
+        //4
+        var imgNgin = new Image();
+        imgNgin.src = 'ngin.png';
+        imgNgin.onload = carregando;
+        //5
+        var imgEspaco = new Image();
+        imgEspaco.src = 'fundo-espaco.png';
+        imgEspaco.onload = carregando;
+        //6
+        var imgEstrelas = new Image();
+        imgEstrelas.src = 'fundo-estrelas.png';
+        imgEstrelas.onload = carregando;
+        //7
+        var imgNuvens = new Image();
+        imgNuvens.src = 'fundo-nuvens.png';
+        imgNuvens.onload = carregando;
+        //8
+        var imgBoom = new Image();
+        imgBoom.src = 'explosao.png';
+        imgBoom.onload = carregando;
+        //9
+        var imgVNgin = new Image();
+        imgVNgin.src = 'vidaNgin.png';
+        imgVNgin.onload = carregando;
+        //10
+        var imgLogo = new Image();
+        imgLogo.src = 'Logo.png';
+        imgLogo.onload = carregando;
+        //11
+        var imgAku = new Image();
+        imgAku.src = 'akuaku.png';
+        imgAku.onload = carregando;
+        //12
+        var imgNginho = new Image();
+        imgNginho.src = 'ngintongo.png';
+        imgNginho.onload = carregando;
+        //13
+        var imgBoomNgin = new Image();
+        imgBoomNgin.src = 'explosaoNgin.png';
+        imgBoomNgin.onload = carregando;
+        //14
+        var imgFim = new Image();
+        imgFim.src = 'fim.png';
+        imgFim.onload = carregando;
+        //15
+        var imgCaixaAku = new Image();
+        imgCaixaAku.src = 'caixaAku.png';
+        imgCaixaAku.onload = carregando
+        //16
+        var imgCristal = new Image();
+        imgCristal.src = 'cristal.png';
+        imgCristal.onload = carregando;
+        //17
+        var imgFinal = new Image();
+        imgFinal.src = 'final.png';
+        imgFinal.onload = carregando;
+        //18
+        var imgSpace = new Image();
+        imgSpace.src = 'space.png';
+        imgSpace.onload = carregando;
+        //19
+        var imgTutorial = new Image();
+        imgTutorial.src = 'tutorial.png';
+        imgTutorial.onload = carregando;
+        
+        var SOM_TIRO = new Audio();
+        SOM_TIRO.src = 'tiro.mp3';
+        SOM_TIRO.volume = 0.1;
+        SOM_TIRO.load();
+
+        var SOM_EXPLOSAO = new Audio();
+        SOM_EXPLOSAO.src = 'explosao.mp3';
+        SOM_EXPLOSAO.volume = 0.5;
+        SOM_EXPLOSAO.load();
+
+        var SOM_ANJO = new Audio();
+        SOM_ANJO.src = 'anjo.mp3';
+        SOM_ANJO.volume = 0.4;
+        SOM_ANJO.load();
+
+        var MUSICA_FUNDO = new Audio();
+        MUSICA_FUNDO.src = 'musica.mp3';
+        MUSICA_FUNDO.volume = 0.3; 
+        MUSICA_FUNDO.loop = true;  
+
+        var DANONGIN = new Audio();
+        DANONGIN.src = 'DanodoNgin.mp3';
+        DANONGIN.volume = 0.1;
+        DANONGIN.load();
+
+        var BOOMNGIN = new Audio();
+        BOOMNGIN.src = 'explosaongin.mp3';
+        BOOMNGIN.volume = 0.3;
+        BOOMNGIN.load();
+
+        var GRITO_NGIN = new Audio();
+        GRITO_NGIN.src = 'falangin.mp3';
+        GRITO_NGIN.volume = 0.2;
+        GRITO_NGIN.load();
+
+        var DAMAGE = new Audio();
+        DAMAGE.src = 'dano.mp3';
+        DAMAGE.volume = 0.3;
+        DAMAGE.load();
+
+        var CAIXAAKU = new Audio();
+        CAIXAAKU.src = 'caixaaku.mp3';
+        CAIXAAKU.volume = 0.3;
+        CAIXAAKU.load(); 
+
+        var FINAL = new Audio();
+        FINAL.src = 'finalizado.mp3';
+        FINAL.volume = 0.3;
+        FINAL.load();
+
+        var CRISTAL = new Audio();
+        CRISTAL.src = 'cristal.mp3'
+        CRISTAL.volume = 0.2;
+        CRISTAL.load();
+
+        var ESCUDO = new Audio();
+        ESCUDO.src = 'escudo.mp3'
+        ESCUDO.volume = 0.3;
+        ESCUDO.load();
+
+        var canvas = document.getElementById('canvas_inimigos');
+        var context = canvas.getContext('2d');
+
+        var teclado = new Teclado(document);
+        var animacao = new Animacao(context);
+
+        var fundo1 = new Fundo(context, imgSpace);
+        fundo1.velocidade = 60;
+        animacao.novoSprite(fundo1);
+       
+        var fundo2 = new Fundo(context, imgEstrelas);
+        fundo2.velocidade = 150;
+        animacao.novoSprite(fundo2);
+        
+        var fundo3 = new Fundo(context, imgNuvens);
+        fundo3.velocidade = 500;
+        animacao.novoSprite(fundo3);
+        
+        var nave = new Nave(context, teclado, imgNave, imgBoom, imgAnjo);
+        animacao.novoSprite(nave);
+
+        var ngin = new Ngin(context, imgNgin);
+        animacao.novoSprite(ngin);
+
+       var vidaNgin = new VidaNgin(context, imgVNgin);
+       animacao.novoSprite(vidaNgin);
+
+        var vidaNave = new VidaNave(context, imgAku);
+        animacao.novoSprite(vidaNave);
+
+        var colisor = new Colisor();
+        colisor.novoSprite(nave);
+        colisor.novoSprite(ngin);
+        animacao.novoProcessamento(colisor);
+        
+       colisor.aoColidir = function(sprite1, sprite2) {
+            if ( (sprite1 instanceof Tiro && sprite2 instanceof Ovni) ||
+                 (sprite1 instanceof Ovni && sprite2 instanceof Tiro) ) {
+                
+                vidaNave.pontos += 5;
+            }
+            if ( (sprite1 instanceof TiroLateral && sprite2 instanceof Ovni) ||
+                 (sprite1 instanceof Ovni && sprite2 instanceof TiroLateral) ) {
+                
+                vidaNave.pontos += 5;
+            }
+
+            if ( (sprite1 instanceof Tiro && sprite2 instanceof Ngin) ||
+                 (sprite1 instanceof Ngin && sprite2 instanceof Tiro) ) {
+                    if (ngin.estado == 'ataque2') return;
+                vidaNave.pontos += 10;
+            }
+            if ( (sprite1 instanceof TiroLateral && sprite2 instanceof Ngin) ||
+                 (sprite1 instanceof Ngin && sprite2 instanceof TiroLateral) ) {
+                    if ((ngin.estado == 'ataque1')||(ngin.estado == 'ataque3')
+                ||(this.estado == 'normal')) return;
+                vidaNave.pontos += 10;
+            }
+
+        };
+
+        function ativarTiro(ativar) {
+            if (ativar) {
+            teclado.disparou(ESPACO, function() {
+                nave.atirar();
+            });
+            teclado.disparou(TECLA_Z, function() {
+                nave.atirarlado();
+            });
+            } else {
+                teclado.disparou(ESPACO, null);
+                teclado.disparou(TECLA_Z, null);
+            }
+        }
+        
+        
+        
+        function pausarJogo(){
+            if (animacao.ligado) {
+                animacao.desligar();
+                ativarTiro(false);
+                MUSICA_FUNDO.pause();
+                
+                context.save();
+                context.fillStyle = 'white';
+                context.strokeStyle = 'black';
+                context.font = '75px CrashFont';
+                context.fillText('PAUSADO', canvas.width / 2 - 110, canvas.height / 2);
+                context.strokeText('PAUSADO', canvas.width / 2 - 110, canvas.height / 2);
+                context.restore();
+            } else {
+                animacao.ligar();
+                ativarTiro(true);
+                MUSICA_FUNDO.play();
+            }
+        }
+        
+        var carregadas = 0;
+        var total = 19;
+        
+        function carregando(){
+            context.save();
+            
+            
+            context.drawImage(imgEspaco, 0, 0, canvas.width,
+            canvas.height);
+            
+            //Texto "carregando"
+            context.drawImage(imgLogo, canvas.width / 2 - imgLogo.width / 2,
+            canvas.height / 2 - imgLogo.height / 2 - 120, imgLogo.width, imgLogo.height);
+            
+            context.drawImage(imgTutorial, 0, 0, canvas.width,
+            canvas.height);
+
+            carregadas++;
+            var tamanhoTotal = 300;
+            var tamanho = carregadas / total * tamanhoTotal;
+            context.fillStyle = 'yellow';
+            context.fillRect(100, 250, tamanho, 30);
+            
+            context.restore();
+            if (carregadas == total) { 
+                mostrarLinkJogar();
+            }
+        }
+        
+        function iniciar(){
+            
+
+            nave.posicionar();
+            nave.velocidade = 300;
+            nave.vida = 3;
+            
+            
+            ngin.x = canvas.width / 2 - imgNgin.width / 2;
+            ngin.y = canvas.height /64 - imgNgin.height /64;
+            ngin.velocidade = 2.5;
+            ngin.velocidadeY = 1.5;
+            ngin.velocidadeA = 3.5;
+            ngin.velocidadeB = 5.5;
+            ngin.velocidadeC = 6.5;
+            ngin.velocidadeD = 7.5;
+            ngin.vida = 100;
+            
+            vidaNgin.x = 0;
+            vidaNgin.y = canvas.height - 75;
+            
+            vidaNave.x = canvas.width - imgAku.width - 10;
+            vidaNave.y = 10;
+            //pountuacao
+            vidaNave.pontos = 0;
+            
+            document.getElementById('link-jogar').style.display = 
+            'none';
+            
+            animacao.ligar();
+
+            setInterval(caixaAku, 10000);
+            
+            document.addEventListener('keydown',
+            tocarMusica, { once: true });
+            
+            function tocarMusica() {
+                MUSICA_FUNDO.play();
+            }
+            
+            ativarTiro(true);
+            
+            //Pausa
+            teclado.disparou(ENTER, pausarJogo);
+
+
+        }
+                    
+            function novoOvni() {
+                var ovni = new Ovni(context, imgOvni, imgBoom);
+                
+                ovni.velocidade =
+                Math.floor( 200 + Math.random() * (1000 - 200 + 100) );
+            
+                ovni.x = 
+                Math.floor(Math. random() * 
+                    (canvas.width - imgOvni.width + 1) );
+            
+                    ovni.y = -imgOvni.height;
+                    
+                    animacao.novoSprite(ovni);
+                    colisor.novoSprite(ovni);
+            }       
+
+            function caixaAku() {
+                var caixaaku = new CaixaAku(context, imgCaixaAku, imgBoom);
+                
+                caixaaku.velocidade =
+                Math.floor( 100 + Math.random() * (200 - 100 + 100) );
+            
+                caixaaku.x = 
+                Math.floor(Math. random() * 
+                    (canvas.width - imgCaixaAku.width + 1) );
+            
+                caixaaku.y = -imgCaixaAku.height;
+                    
+                    animacao.novoSprite(caixaaku);
+                    colisor.novoSprite(caixaaku);
+            }    
+        
+            function novoCristal() {
+            var cristal = new Cristal(context, imgCristal);
+            cristal.velocidade = 100;
+            cristal.x = canvas.width / 2 - imgFim.width / 2 + 16;
+            cristal.y = -imgCristal.height;
+
+            cristal.animacao = animacao;
+            cristal.colisor = colisor;
+            
+            animacao.novoSprite(cristal);
+            colisor.novoSprite(cristal);
+            }
+                
+        function gameover(){    
+            
+            context.drawImage(imgEspaco, 0, 0, canvas.width,
+            canvas.height);
+
+            context.drawImage(imgFim, canvas.width / 2 - imgFim.width / 2,
+            canvas.height / 2 - imgFim.height / 2, imgFim.width, imgFim.height);
+
+            context.save();
+            context.fillStyle = 'white';
+            context.strokeStyle = 'black';
+            context.font = '70px CrashFont';
+            context.fillText('GAME OVER', 115, 150);
+            context.strokeText('GAME OVER', 115, 150);
+            context.restore(); 
+            
+            context.save();
+            context.fillStyle = 'white';
+            context.strokeStyle = 'black';
+            context.font = '70px CrashFont';
+            context.fillText('Aperte', 115, 360);
+            context.strokeText('Aperte', 115, 360);
+            context.restore(); 
+
+            context.save();
+            context.fillStyle = 'yellow';
+            context.strokeStyle = 'black';
+            context.font = '70px CrashFont';
+            context.fillText('F5', 315, 360);
+            context.strokeText('F5', 315, 360);
+            context.restore(); 
+
+            ativarTiro(false);
+            teclado.disparou(ENTER, null);
+            MUSICA_FUNDO.pause();
+            MUSICA_FUNDO.currentTime = 0.0;
+            
+            //Mostrar link 
+            tentaDenovo();
+            
+                       
+        }
+
+        function finalizacao(){
+
+            context.drawImage(imgFinal, 0, 0, canvas.width,
+            canvas.height)
+
+            ativarTiro(false);
+            teclado.disparou(ENTER, null);
+            MUSICA_FUNDO.pause();
+            MUSICA_FUNDO.currentTime = 0.0;
+
+            FINAL.play();
+            FINAL.loop = true;
+        }
+
+
+        </script>
+</body>
+</html>
